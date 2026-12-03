@@ -1,4 +1,4 @@
-name: TP3 : construction et publication de l'image Docker - CI
+name: TP3 - construction et publication de l'image Docker - CI
 
 on:
   push:

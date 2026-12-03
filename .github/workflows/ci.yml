@@ -1,63 +1,18 @@
-name: "TP3 - construction et publication de l'image Docker - CI"
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-
+name: CI
+on: [push, pull_request]
 jobs:
-  lint:
-    name: Lint du code
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install flake8
-        run: pip install flake8
-      - name: Run flake8
-        run: flake8 app --max-line-length=120 || true
-
   build-test:
-    name: Build et tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/setup-java@v4
         with:
-          python-version: "3.12"
-      - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
-          pip install pytest
-      - name: Run tests
-        run: pytest -q || echo "no tests"
-
-  docker:
-    name: Build & Push Docker
-    runs-on: ubuntu-latest
-    needs: [lint, build-test]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    permissions:
-      contents: read
-      packages: write
-    steps:
-      - uses: actions/checkout@v4
-      - name: Log in to GHCR
-        uses: docker/login-action@v3
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: chmod +x mvnw
+      - run: ./mvnw -B verify
+      - uses: actions/upload-artifact@v4
         with:
-          registry: ghcr.io
-          username: dobadavid
-          password: ${{ secrets.GHCR_TOKEN }}
-      - name: Build and push
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: |
-            ghcr.io/dobadavid/scolarite-api:latest
-            ghcr.io/dobadavid/scolarite-api:sha-${{ github.sha }}
+          name: application-jar
+          path: target/*.jar

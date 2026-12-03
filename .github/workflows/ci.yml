@@ -1,4 +1,4 @@
-name: TP3 - construction et publication de l'image Docker - CI
+name: "TP3 - construction et publication de l'image Docker - CI"
 
 on:
   push:
@@ -47,14 +47,12 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
-
       - name: Log in to GHCR
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: dobadavid
           password: ${{ secrets.GHCR_TOKEN }}
-
       - name: Build and push
         uses: docker/build-push-action@v6
         with:
@@ -63,6 +61,3 @@ jobs:
           tags: |
             ghcr.io/dobadavid/scolarite-api:latest
             ghcr.io/dobadavid/scolarite-api:sha-${{ github.sha }}
-          tags: | 
-            ${{ steps.nom.outputs.image }}:${{ github.sha }} 
-            ${{ steps.nom.outputs.image }}:latest
